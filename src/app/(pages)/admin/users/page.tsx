@@ -103,7 +103,7 @@ export default function AdminUsersPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const checkAuth = async () => {
+  async function checkAuth() {
     try {
       const response = await fetch("/api/auth/me");
       const data = await response.json();
@@ -118,9 +118,9 @@ export default function AdminUsersPage() {
       console.error("Auth check failed:", error);
       router.push("/login");
     }
-  };
+  }
 
-  const fetchUsers = async () => {
+  async function fetchUsers() {
     try {
       const response = await fetch("/api/admin/users");
       if (!response.ok) {
@@ -134,9 +134,9 @@ export default function AdminUsersPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }
 
-  const fetchCustomRoles = async () => {
+  async function fetchCustomRoles() {
     try {
       const response = await fetch("/api/admin/roles");
       if (!response.ok) {
@@ -147,9 +147,9 @@ export default function AdminUsersPage() {
     } catch (error) {
       console.error("Failed to load custom roles:", error);
     }
-  };
+  }
 
-  const fetchTenant = async () => {
+  async function fetchTenant() {
     try {
       const response = await fetch("/api/admin/tenants");
       const data = await response.json();
@@ -159,7 +159,7 @@ export default function AdminUsersPage() {
     } catch (error) {
       console.error("Failed to load tenant:", error);
     }
-  };
+  }
 
   const handleUsernameChange = (value: string) => {
     // Remove @ and domain if user pastes full email

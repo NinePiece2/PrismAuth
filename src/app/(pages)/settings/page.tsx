@@ -60,7 +60,7 @@ export default function SettingsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const checkAuth = async () => {
+  async function checkAuth() {
     try {
       const response = await fetch("/api/auth/me");
       const data = await response.json();
@@ -77,7 +77,7 @@ export default function SettingsPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }
 
   const handleStartMfaSetup = async () => {
     try {

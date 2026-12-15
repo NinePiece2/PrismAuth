@@ -19,46 +19,56 @@ import { CheckCircle2, Loader2 } from "lucide-react";
 function ResetPasswordContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [token, setToken] = useState<string | null>(null);
+  const token = searchParams.get("token");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [isVerifying, setIsVerifying] = useState(true);
+  const [verifiedToken, setVerifiedToken] = useState<string | null>(null);
+  const isVerifying = Boolean(token) && verifiedToken !== token;
   const [isValid, setIsValid] = useState(false);
   const [userEmail, setUserEmail] = useState("");
   const [resetSuccess, setResetSuccess] = useState(false);
 
   useEffect(() => {
-    const tokenParam = searchParams.get("token");
-    setToken(tokenParam);
-
-    if (tokenParam) {
-      verifyToken(tokenParam);
-    } else {
-      setIsVerifying(false);
+    if (!token) {
+      return;
     }
-  }, [searchParams]);
 
-  const verifyToken = async (tokenValue: string) => {
-    try {
-      const response = await fetch(
-        `/api/auth/reset-password?token=${tokenValue}`,
-      );
-      const data = await response.json();
+    let cancelled = false;
 
-      if (data.valid) {
-        setIsValid(true);
-        setUserEmail(data.user.email);
-      } else {
-        toast.error(data.error || "Invalid or expired reset token");
+    const verifyToken = async () => {
+      try {
+        const response = await fetch(`/api/auth/reset-password?token=${token}`);
+        const data = await response.json();
+
+        if (cancelled) {
+          return;
+        }
+
+        if (data.valid) {
+          setIsValid(true);
+          setUserEmail(data.user.email);
+        } else {
+          toast.error(data.error || "Invalid or expired reset token");
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Token verification error:", error);
+          toast.error("Failed to verify reset token");
+        }
+      } finally {
+        if (!cancelled) {
+          setVerifiedToken(token);
+        }
       }
-    } catch (error) {
-      console.error("Token verification error:", error);
-      toast.error("Failed to verify reset token");
-    } finally {
-      setIsVerifying(false);
-    }
-  };
+    };
+
+    void verifyToken();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -92,7 +92,7 @@ export default function AdminApplicationsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const checkAuth = async () => {
+  async function checkAuth() {
     try {
       const response = await fetch("/api/auth/me");
       const data = await response.json();
@@ -107,9 +107,9 @@ export default function AdminApplicationsPage() {
       console.error("Auth check failed:", error);
       router.push("/login");
     }
-  };
+  }
 
-  const fetchApplications = async () => {
+  async function fetchApplications() {
     try {
       const response = await fetch("/api/admin/clients");
       if (!response.ok) {
@@ -123,7 +123,7 @@ export default function AdminApplicationsPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }
 
   const handleCreateApplication = async (e: React.FormEvent) => {
     e.preventDefault();
