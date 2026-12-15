@@ -69,7 +69,7 @@ export default function AdminRolesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const checkAuth = async () => {
+  async function checkAuth() {
     try {
       const response = await fetch("/api/auth/me");
       const data = await response.json();
@@ -84,9 +84,9 @@ export default function AdminRolesPage() {
       console.error("Auth check failed:", error);
       router.push("/login");
     }
-  };
+  }
 
-  const fetchRoles = async () => {
+  async function fetchRoles() {
     try {
       const response = await fetch("/api/admin/roles");
       if (!response.ok) {
@@ -100,7 +100,7 @@ export default function AdminRolesPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }
 
   const handleCreateRole = async (e: React.FormEvent) => {
     e.preventDefault();

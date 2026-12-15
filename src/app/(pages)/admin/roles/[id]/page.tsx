@@ -110,7 +110,7 @@ export default function RolePermissionsPage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roleId]);
 
-  const checkAuth = async () => {
+  async function checkAuth() {
     try {
       const response = await fetch("/api/auth/me");
       const data = await response.json();
@@ -125,9 +125,9 @@ export default function RolePermissionsPage({
       console.error("Auth check failed:", error);
       router.push("/login");
     }
-  };
+  }
 
-  const fetchRole = async () => {
+  async function fetchRole() {
     try {
       const response = await fetch(`/api/admin/roles/${roleId}`);
       if (!response.ok) {
@@ -142,9 +142,9 @@ export default function RolePermissionsPage({
     } finally {
       setIsLoading(false);
     }
-  };
+  }
 
-  const fetchApplications = async () => {
+  async function fetchApplications() {
     try {
       const response = await fetch("/api/admin/clients");
       if (!response.ok) {
@@ -155,7 +155,7 @@ export default function RolePermissionsPage({
     } catch (error) {
       console.error("Failed to load applications:", error);
     }
-  };
+  }
 
   const handleAddPermission = async () => {
     if (!selectedAppId || selectedPermissions.length === 0) {

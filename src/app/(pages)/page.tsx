@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,34 +25,40 @@ export default function Home() {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const checkSetupAndAuth = useCallback(async () => {
-    try {
-      // First check if setup is required
-      const setupResponse = await fetch("/api/setup/check");
-      const setupData = await setupResponse.json();
-
-      if (setupData.setupRequired) {
-        router.push("/setup");
-        return;
-      }
-
-      // Then check authentication
-      const response = await fetch("/api/auth/me");
-      const data = await response.json();
-
-      if (data.authenticated) {
-        setUser(data.user);
-      }
-    } catch (error) {
-      console.error("Auth check failed:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [router]);
-
   useEffect(() => {
-    checkSetupAndAuth();
-  }, [checkSetupAndAuth]);
+    let cancelled = false;
+
+    const checkSetupAndAuth = async () => {
+      try {
+        const setupResponse = await fetch("/api/setup/check");
+        const setupData = await setupResponse.json();
+
+        if (setupData.setupRequired) {
+          router.push("/setup");
+          return;
+        }
+
+        const response = await fetch("/api/auth/me");
+        const data = await response.json();
+
+        if (!cancelled && data.authenticated) {
+          setUser(data.user);
+        }
+      } catch (error) {
+        console.error("Auth check failed:", error);
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    void checkSetupAndAuth();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
 
   const handleLogout = async () => {
     try {
